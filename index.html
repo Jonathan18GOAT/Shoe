@@ -29,7 +29,6 @@
     padding: 0 20px;
   }
 
-  /* ✅ Product dropdown styling */
   #productSelect {
     width: 360px;
     padding: 10px;
@@ -40,6 +39,24 @@
   label {
     font-size: 16px;
     font-weight: 500;
+  }
+
+  /* ✅ Size buttons */
+  .sizes {
+    margin-top: 15px;
+  }
+
+  .size-btn {
+    padding: 8px 12px;
+    margin: 5px;
+    border: 2px solid black;
+    background: white;
+    cursor: pointer;
+  }
+
+  .size-btn.active {
+    background: black;
+    color: white;
   }
 
   table {
@@ -81,15 +98,28 @@
 
   <h2>Product Selection</h2>
 
-  <label for="productSelect">Choose a product:</label>
+  <label>Choose a product:</label>
   <select id="productSelect">
     <option value="">-- Select a product --</option>
   </select>
+
+  <!-- ✅ Size buttons -->
+  <div class="sizes">
+    <label>Select size (UK):</label><br>
+    <button class="size-btn">6</button>
+    <button class="size-btn">7</button>
+    <button class="size-btn">8</button>
+    <button class="size-btn">9</button>
+    <button class="size-btn">10</button>
+    <button class="size-btn">11</button>
+    <button class="size-btn">12</button>
+  </div>
 
   <table id="cartTable" style="display:none;">
     <thead>
       <tr>
         <th>Product</th>
+        <th>Size</th>
         <th>Price (₹)</th>
       </tr>
     </thead>
@@ -98,11 +128,13 @@
 
     <tfoot>
       <tr>
-        <td>Winter Wonderland Deals (15% off)</td>
+        <td>Biriyani Bonanza Deals (15% off)</td>
+        <td></td>
         <td id="discountAmount">-₹0.00</td>
       </tr>
       <tr>
         <td>Total Amount Payable</td>
+        <td></td>
         <td id="finalAmount">₹0.00</td>
       </tr>
     </tfoot>
@@ -114,9 +146,9 @@
 </div>
 
 <script>
-  const DISCOUNT_RATE = 0.15;
+const DISCOUNT_RATE = 0.15;
 
- const products = [
+const products = [
   { name: "Abibas", price: 2499 },
   { name: "Sike", price: 3600 },
   { name: "POHA", price: 1999 },
@@ -128,72 +160,96 @@
   { name: "Cracs", price: 2500 },
   { name: "Home Runner", price: 2599 },
   { name: "Data", price: 1999 },
-  { name: "POHA Slowcat", price: 1599 },
+  { name: "UPMA Slowcat", price: 1599 },
   { name: "Monline", price: 1400 },
-  { name: "Loud Puppies", price: 1299 }
+  { name: "Big Dawgs", price: 1299 }
 ];
-  const select = document.getElementById("productSelect");
-  const tbody = document.querySelector("#cartTable tbody");
-  const cartTable = document.getElementById("cartTable");
-  const finalAmountEl = document.getElementById("finalAmount");
-  const discountEl = document.getElementById("discountAmount");
-  const thankyouMessage = document.getElementById("thankyouMessage");
 
-  let cart = [];
+const select = document.getElementById("productSelect");
+const tbody = document.querySelector("#cartTable tbody");
+const cartTable = document.getElementById("cartTable");
+const finalAmountEl = document.getElementById("finalAmount");
+const discountEl = document.getElementById("discountAmount");
+const thankyouMessage = document.getElementById("thankyouMessage");
 
-  products.forEach(p => {
-    const opt = document.createElement("option");
-    opt.value = p.name;
-    opt.textContent = `${p.name} – ₹${p.price}`;
-    select.appendChild(opt);
+let cart = [];
+let selectedSize = "";
+
+// Fill dropdown
+products.forEach(p => {
+  const opt = document.createElement("option");
+  opt.value = p.name;
+  opt.textContent = `${p.name} – ₹${p.price}`;
+  select.appendChild(opt);
+});
+
+// ✅ Size selection logic
+const sizeButtons = document.querySelectorAll(".size-btn");
+
+sizeButtons.forEach(btn => {
+  btn.addEventListener("click", () => {
+    sizeButtons.forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    selectedSize = btn.textContent;
   });
+});
 
-  select.addEventListener("change", () => {
-    const product = products.find(p => p.name === select.value);
-    if (!product) return;
-    cart.push(product);
-    updateCartTable();
-    select.value = "";
-  });
+// Add to cart on select
+select.addEventListener("change", () => {
+  const product = products.find(p => p.name === select.value);
 
-  function updateCartTable() {
-    cartTable.style.display = "table";
-    tbody.innerHTML = "";
-
-    let subtotal = 0;
-
-    cart.forEach(p => {
-      subtotal += p.price;
-      const row = document.createElement("tr");
-      row.innerHTML = `<td>${p.name}</td><td>₹${p.price.toFixed(2)}</td>`;
-      tbody.appendChild(row);
-    });
-
-    const discount = subtotal * DISCOUNT_RATE;
-    const finalTotal = subtotal - discount;
-
-    discountEl.textContent = `-₹${discount.toFixed(2)}`;
-    finalAmountEl.textContent = `₹${finalTotal.toFixed(2)}`;
+  if (!product || !selectedSize) {
+    alert("Select product and size!");
+    return;
   }
 
-  function checkout() {
-    if (cart.length === 0) {
-      alert("Add at least one product!");
-      return;
-    }
+  cart.push({ ...product, size: selectedSize });
+  updateCartTable();
 
-    const subtotal = cart.reduce((sum, p) => sum + p.price, 0);
-    const discount = subtotal * DISCOUNT_RATE;
-    const total = subtotal - discount;
+  select.value = "";
+  selectedSize = "";
+  sizeButtons.forEach(b => b.classList.remove("active"));
+});
 
-    thankyouMessage.innerHTML = `
-      ✅ Thank you! Your total after Winter Wonderland discount is
-      <strong>₹${total.toFixed(2)}</strong>.  
-      Make payment <a href="https://sites.google.com/view/klipfartkart/home" target="_blank">here</a>.
-    `;
+// Update table
+function updateCartTable() {
+  cartTable.style.display = "table";
+  tbody.innerHTML = "";
+
+  let subtotal = 0;
+
+  cart.forEach(p => {
+    subtotal += p.price;
+    const row = document.createElement("tr");
+    row.innerHTML = `<td>${p.name}</td><td>${p.size}</td><td>₹${p.price.toFixed(2)}</td>`;
+    tbody.appendChild(row);
+  });
+
+  const discount = subtotal * DISCOUNT_RATE;
+  const finalTotal = subtotal - discount;
+
+  discountEl.textContent = `-₹${discount.toFixed(2)}`;
+  finalAmountEl.textContent = `₹${finalTotal.toFixed(2)}`;
+}
+
+// Checkout
+function checkout() {
+  if (cart.length === 0) {
+    alert("Add at least one product!");
+    return;
   }
+
+  const subtotal = cart.reduce((sum, p) => sum + p.price, 0);
+  const discount = subtotal * DISCOUNT_RATE;
+  const total = subtotal - discount;
+
+  thankyouMessage.innerHTML = `
+    ✅ Thank you! Your total after Biriyani Bonanza Discount is
+    <strong>₹${total.toFixed(2)}</strong>.  
+    Make payment <a href="https://sites.google.com/view/klipfartkart/home" target="_blank">here</a>.
+  `;
+}
 </script>
 
 </body>
-
 </html>
