@@ -98,23 +98,25 @@
 
   <h2>Product Selection</h2>
 
-  <label>Choose a product:</label>
-  <select id="productSelect">
-    <option value="">-- Select a product --</option>
-  </select>
+  <!-- SIZE FIRST -->
+<div class="sizes">
+  <label>Select size (UK):</label><br>
+  <button class="size-btn">6</button>
+  <button class="size-btn">7</button>
+  <button class="size-btn">8</button>
+  <button class="size-btn">9</button>
+  <button class="size-btn">10</button>
+  <button class="size-btn">11</button>
+  <button class="size-btn">12</button>
+</div>
 
-  <!-- ✅ Size buttons -->
-  <div class="sizes">
-    <label>Select size (UK):</label><br>
-    <button class="size-btn">6</button>
-    <button class="size-btn">7</button>
-    <button class="size-btn">8</button>
-    <button class="size-btn">9</button>
-    <button class="size-btn">10</button>
-    <button class="size-btn">11</button>
-    <button class="size-btn">12</button>
-  </div>
+<br>
 
+<label>Choose a product:</label>
+<select id="productSelect">
+  <option value="">-- Select a product --</option>
+</select>
+  
   <table id="cartTable" style="display:none;">
     <thead>
       <tr>
